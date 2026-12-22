@@ -1,0 +1,22 @@
+# Keeps the free-tier demo awake: Render sleeps after 15 min idle,
+# Supabase pauses a free project after 7 days without database activity.
+# Logging in to the demo account wakes the API and queries the database.
+name: Keep demo alive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Log in to the demo account
+        run: |
+          curl --fail --silent --show-error --max-time 180 --retry 2 \
+            -X POST https://apostrophe-api.onrender.com/auth/login \
+            -H "Content-Type: application/json" \
+            -d '{"email":"demo@apostrophe.dev","password":"Demo12345!","targetSystem":"READER"}' \
+            -o /dev/null -w "HTTP %{http_code} in %{time_total}s\n"
